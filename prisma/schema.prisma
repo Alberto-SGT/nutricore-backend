@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id         Int        @id @default(autoincrement())
+  nombre     String
+  email      String     @unique
+  password   String
+  createdAt  DateTime   @default(now())
+  habitos    Habito[]
+  registros  Registro[]
+  alimentos  Alimento[]
+}
+
+model Habito {
+  id          Int        @id @default(autoincrement())
+  nombre      String
+  minDiario   String
+  mes         String
+  usuario     Usuario    @relation(fields: [usuarioId], references: [id])
+  usuarioId   Int
+  registros   Registro[]
+}
+
+model Registro {
+  id          Int      @id @default(autoincrement())
+  fecha       DateTime
+  completado  Boolean  @default(false)
+  habito      Habito   @relation(fields: [habitoId], references: [id])
+  habitoId    Int
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
+  usuarioId   Int
+}
+
+model Alimento {
+  id          Int      @id @default(autoincrement())
+  nombre      String
+  proteina    Float
+  carbos      Float
+  grasas      Float
+  calorias    Float
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
+  usuarioId   Int
+}
